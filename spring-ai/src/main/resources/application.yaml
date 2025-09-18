@@ -1,0 +1,47 @@
+
+spring:
+  application:
+    name: demo
+  ai:
+    mcp:
+      server:
+        name: webmvc-mcp-server
+        version: 1.0.0
+        type: SYNC
+        capabilities:
+          tool: true
+          resource: true
+          prompt: true
+          completion: true
+    vectorstore:
+      opensearch:
+        uris: 127.0.0.1:9200
+        index-name: spring-ai-document-index
+        username: admin
+        password: admin
+        initialize-schema: true
+        similarity-function: cosinesimil
+    ollama:
+      base-url: http://localhost:11434
+      init:
+        pull-model-strategy: never
+        embedding:
+          additional-models:
+            - nomic-embed-text:latest
+        chat:
+          additional-models:
+            - gemma3:4b
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+server:
+  port: 8090

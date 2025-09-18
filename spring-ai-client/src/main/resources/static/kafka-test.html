@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafka Message Sender</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #response {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+            white-space: pre-wrap;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            background-color: #f1f1f1;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background-color: #ddd;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>Kafka Message Sender</h1>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('sync')">Synchronous</div>
+        <div class="tab" onclick="showTab('async')">Asynchronous</div>
+    </div>
+    
+    <div id="sync" class="tab-content active">
+        <h2>Send Message (Synchronous)</h2>
+        <div class="form-group">
+            <label for="sender">Sender:</label>
+            <input type="text" id="sender" name="sender" value="User">
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Message:</label>
+            <textarea id="content" name="content" rows="4">Hello, Kafka!</textarea>
+        </div>
+        
+        <button onclick="sendMessage(false)">Send Message</button>
+    </div>
+    
+    <div id="async" class="tab-content">
+        <h2>Send Message (Asynchronous)</h2>
+        <div class="form-group">
+            <label for="senderAsync">Sender:</label>
+            <input type="text" id="senderAsync" name="senderAsync" value="User">
+        </div>
+        
+        <div class="form-group">
+            <label for="contentAsync">Message:</label>
+            <textarea id="contentAsync" name="contentAsync" rows="4">Hello, Kafka!</textarea>
+        </div>
+        
+        <button onclick="sendMessage(true)">Send Message</button>
+    </div>
+    
+    <h3>Response:</h3>
+    <div id="response"></div>
+    
+    <script>
+        function showTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show the selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Activate the clicked tab
+            event.currentTarget.classList.add('active');
+        }
+        
+        function sendMessage(isAsync) {
+            const sender = isAsync ? document.getElementById('senderAsync').value : document.getElementById('sender').value;
+            const content = isAsync ? document.getElementById('contentAsync').value : document.getElementById('content').value;
+            
+            if (!sender || !content) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const message = {
+                sender: sender,
+                content: content
+            };
+            
+            const endpoint = isAsync ? '/api/messages/async' : '/api/messages';
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(message)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok: ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('response').textContent = JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+                document.getElementById('response').textContent = 'Error: ' + error.message;
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+
+
+spring:
+  application:
+    name: demo
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # Redis 연결 설정
+      connect-timeout: 2000 # 연결 타임아웃 (밀리초)
+      timeout: 1000 # 작업 타임아웃 (밀리초)
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: gpt-oss:latest
+          temperature: 0.7
+    mcp:
+      client:
+        enabled: true
+        name: my-mcp-client
+        version: 1.0.0
+        request-timeout: 3000s
+        type: SYNC
+        sse:
+          connections:
+            server1:
+              url: http://localhost:8090
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+
+management:
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+server:
+  port: 8080
